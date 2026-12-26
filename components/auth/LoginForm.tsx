@@ -12,8 +12,11 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
 
   return (
-    <div className="card p-6">
-      <form action={formAction} className="space-y-4">
+    <div className="card p-6 sm:p-7">
+      <h1 className="display text-2xl text-ink">Sign in</h1>
+      <p className="mt-1.5 text-sm text-muted">Open your shop&apos;s khata.</p>
+
+      <form action={formAction} className="mt-6 space-y-4">
         <div>
           <label className="label" htmlFor="email">
             Email
@@ -47,7 +50,10 @@ export default function LoginForm() {
           />
         </div>
         {state.error ? (
-          <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
+          <p
+            className="tick-enter rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger"
+            role="alert"
+          >
             {state.error}
           </p>
         ) : null}
@@ -55,9 +61,10 @@ export default function LoginForm() {
           {pending ? "Signing in..." : "Sign in"}
         </button>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">
+
+      <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
         New to Dukaan Khata?{" "}
-        <Link href="/signup" className="font-medium text-accent hover:underline">
+        <Link href="/signup" className="link font-medium text-accent">
           Create an account
         </Link>
       </p>

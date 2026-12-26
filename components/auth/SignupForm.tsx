@@ -20,8 +20,11 @@ export default function SignupForm() {
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   return (
-    <div className="card p-6">
-      <form action={formAction} className="space-y-4">
+    <div className="card p-6 sm:p-7">
+      <h1 className="display text-2xl text-ink">Create your khata</h1>
+      <p className="mt-1.5 text-sm text-muted">One account for your shop.</p>
+
+      <form action={formAction} className="mt-6 space-y-4">
         <div>
           <label className="label" htmlFor="shopName">
             Shop name
@@ -102,7 +105,10 @@ export default function SignupForm() {
           />
         </div>
         {state.error ? (
-          <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
+          <p
+            className="tick-enter rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger"
+            role="alert"
+          >
             {state.error}
           </p>
         ) : null}
@@ -110,9 +116,10 @@ export default function SignupForm() {
           {pending ? "Creating account..." : "Create account"}
         </button>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">
+
+      <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-accent hover:underline">
+        <Link href="/login" className="link font-medium text-accent">
           Sign in
         </Link>
       </p>
