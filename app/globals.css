@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f5f4ef;
+  --color-card: #ffffff;
+  --color-line: #e4e1d8;
+  --color-line-strong: #cbc7bb;
+  --color-ink: #1f2421;
+  --color-ink-soft: #46504a;
+  --color-muted: #727a73;
+  --color-accent: #1d5c3f;
+  --color-accent-hover: #174a33;
+  --color-accent-soft: #e8f0eb;
+  --color-danger: #a12a1f;
+  --color-danger-soft: #fbeeec;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-card;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink-soft;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line-strong bg-card px-3 py-2.5 text-[15px] text-ink placeholder:text-muted/70 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/15 disabled:opacity-60;
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-white hover:bg-accent-hover;
+  }
+
+  .btn-secondary {
+    @apply btn border border-line-strong bg-card text-ink hover:bg-paper;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-soft hover:bg-line/60;
+  }
+
+  .btn-danger {
+    @apply btn border border-danger/25 bg-card text-danger hover:bg-danger-soft;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-[13px];
+  }
+
+  .error-text {
+    @apply mt-1.5 text-sm text-danger;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+}

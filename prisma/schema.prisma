@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id              String     @id @default(cuid())
+  shopName        String
+  ownerName       String
+  phone           String
+  email           String     @unique
+  passwordHash    String
+  reminderMessage String     @default("Namaste {customer}, aapka {shop} par Rs {amount} baaki hai. Kripya jaldi bhugtan karein. Dhanyavaad.")
+  createdAt       DateTime   @default(now())
+  customers       Customer[]
+  sessions        Session[]
+}
+
+model Session {
+  token     String   @id
+  shopId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+}
+
+model Customer {
+  id           String   @id @default(cuid())
+  shopId       String
+  name         String
+  phone        String
+  address      String?
+  note         String?
+  reminderDate String?
+  createdAt    DateTime @default(now())
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  entries      Entry[]
+
+  @@index([shopId])
+}
+
+model Entry {
+  id         String   @id @default(cuid())
+  customerId String
+  type       String
+  amount     Int
+  note       String?
+  date       String
+  createdAt  DateTime @default(now())
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, date])
+  @@index([date])
+}
