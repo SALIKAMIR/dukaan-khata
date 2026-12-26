@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FileText, MessageCircle, Pencil, Trash2 } from "lucide-react";
-import Modal from "@/components/Modal";
+import Drawer from "@/components/Drawer";
 import CustomerForm, { type CustomerFormValues } from "@/components/CustomerForm";
 import ConfirmForm from "@/components/ConfirmForm";
 import { deleteCustomerAction } from "@/lib/actions/customers";
@@ -38,7 +38,7 @@ export default function CustomerHeaderActions({
 
   return (
     <>
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
         {waHref ? (
           <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">
             <MessageCircle className="h-4 w-4" />
@@ -65,7 +65,7 @@ export default function CustomerHeaderActions({
       </div>
 
       {editing ? (
-        <Modal title="Edit customer" onClose={() => setEditing(false)}>
+        <Drawer title="Edit customer" onClose={() => setEditing(false)}>
           <CustomerForm
             customer={customer}
             onDone={() => {
@@ -73,7 +73,7 @@ export default function CustomerHeaderActions({
               router.refresh();
             }}
           />
-        </Modal>
+        </Drawer>
       ) : null}
     </>
   );

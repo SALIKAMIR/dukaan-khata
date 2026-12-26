@@ -8,17 +8,25 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="text-xl font-semibold tracking-tight text-ink">Settings</h1>
-      <div className="card mt-5 p-5 md:p-6">
+      <div className="eyebrow">Shop</div>
+      <h1 className="display mt-2 text-[28px] leading-none text-ink">Settings</h1>
+
+      <div className="card mt-6 p-5 sm:p-6">
         <SettingsForm
           shopName={shop.shopName}
           phone={shop.phone}
           reminderMessage={shop.reminderMessage}
         />
       </div>
-      <div className="card mt-4 p-5">
-        <div className="text-sm font-medium text-ink">Account</div>
-        <div className="mt-1 text-sm text-muted">{shop.email}</div>
+
+      <div className="card mt-4 flex items-center justify-between gap-4 p-5">
+        <div>
+          <div className="eyebrow text-[10px]">Signed in as</div>
+          <div className="mt-1.5 text-sm text-ink">{shop.email}</div>
+        </div>
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-xs font-semibold text-accent">
+          {shop.shopName.slice(0, 2).toUpperCase()}
+        </div>
       </div>
     </div>
   );

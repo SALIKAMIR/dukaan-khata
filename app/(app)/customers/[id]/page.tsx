@@ -14,6 +14,7 @@ import { deleteEntryAction } from "@/lib/actions/entries";
 import AddEntryForm from "@/components/AddEntryForm";
 import ConfirmForm from "@/components/ConfirmForm";
 import CustomerHeaderActions from "@/components/CustomerHeaderActions";
+import CountUp from "@/components/motion/CountUp";
 
 export const metadata = { title: "Customer · Dukaan Khata" };
 
@@ -41,38 +42,35 @@ export default async function CustomerPage({
 
   return (
     <div>
-      <Link
-        href="/customers"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
-      >
+      <Link href="/customers" className="link text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" />
         Customers
       </Link>
 
-      <div className="card mt-4 p-5">
+      <div className="card mt-4 p-5 sm:p-6">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">
             {initials(customer.name)}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-semibold tracking-tight text-ink">{customer.name}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="display text-2xl leading-tight text-ink">{customer.name}</h1>
               {overdue ? (
-                <span className="rounded bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
+                <span className="num rounded-md bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
                   Overdue by {daysPastDue} {daysPastDue === 1 ? "day" : "days"}
                 </span>
               ) : null}
             </div>
-            <div className="mt-0.5 text-sm text-muted">{formatPhone(customer.phone)}</div>
+            <div className="num mt-1 text-sm text-muted">{formatPhone(customer.phone)}</div>
             {customer.address ? (
-              <div className="mt-1 text-sm text-ink-soft">{customer.address}</div>
+              <div className="mt-1.5 text-sm text-ink-soft">{customer.address}</div>
             ) : null}
             {customer.note ? (
               <div className="mt-1 text-sm text-ink-soft">{customer.note}</div>
             ) : null}
             {customer.reminderDate && !overdue && customer.balance > 0 ? (
-              <div className="mt-1 text-sm text-muted">
-                Reminder on {formatDate(customer.reminderDate)}
+              <div className="num mt-1.5 text-sm text-muted">
+                Next reminder on {formatDate(customer.reminderDate)}
               </div>
             ) : null}
           </div>
@@ -94,54 +92,58 @@ export default async function CustomerPage({
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-3">
-        <div className="card p-4">
-          <div className="text-xs font-medium text-muted">Total baaki</div>
+        <div className="card p-4 sm:p-5">
+          <div className="eyebrow text-[10px] sm:text-[11px]">Total baaki</div>
           <div
-            className={`mt-1 text-lg font-semibold tabular-nums sm:text-xl ${
+            className={`display mt-2.5 text-lg leading-none sm:text-2xl ${
               customer.balance > 0 ? "text-accent" : "text-ink"
             }`}
           >
-            {formatMoney(customer.balance)}
+            <CountUp value={customer.balance} money />
           </div>
         </div>
-        <div className="card p-4">
-          <div className="text-xs font-medium text-muted">Total udhaar</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums text-ink sm:text-xl">
-            {formatMoney(customer.totalUdhaar)}
+        <div className="card p-4 sm:p-5">
+          <div className="eyebrow text-[10px] sm:text-[11px]">Total udhaar</div>
+          <div className="display mt-2.5 text-lg leading-none text-ink sm:text-2xl">
+            <CountUp value={customer.totalUdhaar} money delay={70} />
           </div>
         </div>
-        <div className="card p-4">
-          <div className="text-xs font-medium text-muted">Total payment</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums text-ink sm:text-xl">
-            {formatMoney(customer.totalPaid)}
+        <div className="card p-4 sm:p-5">
+          <div className="eyebrow text-[10px] sm:text-[11px]">Total payment</div>
+          <div className="display mt-2.5 text-lg leading-none text-ink sm:text-2xl">
+            <CountUp value={customer.totalPaid} money delay={140} />
           </div>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
-        <div className="card h-fit p-5">
-          <h2 className="mb-4 text-sm font-semibold text-ink">Add entry</h2>
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr] lg:items-start">
+        <div className="card p-5 sm:p-6">
+          <h2 className="eyebrow mb-5 text-ink">Add entry</h2>
           <AddEntryForm customerId={customer.id} today={today} />
         </div>
 
         <div className="card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3.5">
-            <h2 className="text-sm font-semibold text-ink">Ledger</h2>
-            <span className="text-xs text-muted">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <h2 className="eyebrow text-ink">Ledger</h2>
+            <span className="num text-xs text-muted">
               {entries.length} {entries.length === 1 ? "entry" : "entries"}
             </span>
           </div>
 
           {entries.length === 0 ? (
-            <div className="px-4 py-12 text-center text-sm text-ink-soft">
+            <div className="px-5 py-14 text-center text-sm text-ink-soft">
               No entries yet.
             </div>
           ) : (
             <div className="divide-y divide-line">
-              {entries.map((e) => {
+              {entries.map((e, i) => {
                 const isUdhaar = e.type === "UDHAAR";
                 return (
-                  <div key={e.id} className="flex items-start gap-2 px-4 py-3.5">
+                  <div
+                    key={e.id}
+                    className="row-enter group flex items-start gap-2 px-5 py-4 transition-colors hover:bg-paper/50"
+                    style={{ "--row-delay": `${Math.min(i, 8) * 35}ms` } as React.CSSProperties}
+                  >
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium text-ink">
                         {isUdhaar ? "Udhaar" : "Payment"}
@@ -149,12 +151,12 @@ export default async function CustomerPage({
                       {e.note ? (
                         <div className="mt-0.5 text-sm break-words text-ink-soft">{e.note}</div>
                       ) : null}
-                      <div className="mt-1 text-xs text-muted">
+                      <div className="num mt-1.5 text-xs text-muted">
                         {formatDate(e.date)} · Baaki {formatMoney(e.runningBalance)}
                       </div>
                     </div>
                     <div
-                      className={`shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums ${
+                      className={`num shrink-0 pt-0.5 text-[15px] font-semibold ${
                         isUdhaar ? "text-ink" : "text-accent"
                       }`}
                     >
@@ -167,7 +169,7 @@ export default async function CustomerPage({
                     >
                       <button
                         type="submit"
-                        className="-mr-2 flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                        className="-mr-2 flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-[color,background-color,opacity] duration-200 hover:bg-danger-soft hover:text-danger focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                         aria-label="Delete entry"
                         title="Delete entry"
                       >

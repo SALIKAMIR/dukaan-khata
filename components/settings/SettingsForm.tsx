@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { updateSettingsAction, type SettingsState } from "@/lib/actions/settings";
 
 const initial: SettingsState = {};
@@ -58,7 +59,7 @@ export default function SettingsForm({
           required
           value={form.phone}
           onChange={set("phone")}
-          className="field"
+          className="field num"
         />
       </div>
       <div>
@@ -80,19 +81,22 @@ export default function SettingsForm({
         </p>
       </div>
       {state.error ? (
-        <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
+        <p className="tick-enter rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
           {state.error}
         </p>
       ) : null}
-      {showSaved ? (
-        <p
-          id="settings-saved"
-          className="rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent"
-          role="status"
-        >
-          Settings saved.
-        </p>
-      ) : null}
+      <div className="flex h-5 items-center" aria-live="polite">
+        {showSaved ? (
+          <span
+            id="settings-saved"
+            role="status"
+            className="tick-enter inline-flex items-center gap-1.5 text-sm font-medium text-accent"
+          >
+            <Check className="h-4 w-4" />
+            Saved
+          </span>
+        ) : null}
+      </div>
       <button type="submit" className="btn-primary" disabled={pending}>
         {pending ? "Saving..." : "Save changes"}
       </button>
