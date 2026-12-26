@@ -1,5 +1,12 @@
 import { db } from "@/lib/db";
-import { lastNMonthKeys, monthKey, todayStr } from "@/lib/format";
+import {
+  lastNMonthKeys,
+  monthKey,
+  monthLabel,
+  toDateStr,
+  todayStr,
+} from "@/lib/format";
+import { buildReminderMessage } from "@/lib/whatsapp";
 
 export type CustomerBalance = {
   id: string;
@@ -270,4 +277,103 @@ export async function getAllEntriesForExport(shopId: string) {
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     include: { customer: { select: { name: true, phone: true } } },
   });
+}
+
+export type BalancePoint = { key: string; label: string; balance: number };
+
+/** Outstanding baaki at the end of each of the last n months. */
+export function getBalanceSeriesFromEntries(
+  entries: { type: string; amount: number; date: string }[],
+  months = 6,
+): BalancePoint[] {
+  const keys = lastNMonthKeys(months);
+  const today = todayStr();
+  const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
+
+  return keys.map((k) => {
+    const [y, m] = k.split("-").map(Number);
+    const monthEnd = toDateStr(new Date(y, m, 0));
+    const cutoff = monthEnd > today ? today : monthEnd;
+    let bal = 0;
+    for (const e of sorted) {
+      if (e.date <= cutoff) bal += e.type === "UDHAAR" ? e.amount : -e.amount;
+    }
+    return { key: k, label: monthLabel(k), balance: Math.max(bal, 0) };
+  });
+}
+
+export async function getBalanceSeries(shopId: string, months = 6): Promise<BalancePoint[]> {
+  const entries = await db.entry.findMany({
+    where: { customer: { shopId }, date: { lte: todayStr() } },
+    select: { type: true, amount: true, date: true },
+  });
+  return getBalanceSeriesFromEntries(entries, months);
+}
+
+export type LandingData = {
+  shopName: string;
+  totalBaaki: number;
+  customers: number;
+  collectedThisMonth: number;
+  months: MonthSummary[];
+  balance: BalancePoint[];
+  recent: RecentEntry[];
+  featured: {
+    name: string;
+    phone: string;
+    balance: number;
+    entries: LedgerEntry[];
+  } | null;
+  reminderText: string;
+};
+
+/** Live sample numbers for the landing page, taken from the sample shop. */
+export async function getLandingData(): Promise<LandingData | null> {
+  let shop = await db.shop.findUnique({ where: { email: "shop@dukankhata.app" } });
+  if (!shop) shop = await db.shop.findFirst({ orderBy: { createdAt: "asc" } });
+  if (!shop) return null;
+
+  const [dash, report] = await Promise.all([
+    getDashboardData(shop.id),
+    getReportData(shop.id),
+  ]);
+
+  const entries = await db.entry.findMany({
+    where: { customer: { shopId: shop.id }, date: { lte: todayStr() } },
+    select: { type: true, amount: true, date: true },
+  });
+  const balance = getBalanceSeriesFromEntries(entries, 6);
+
+  const top = [...dash.customers]
+    .filter((c) => c.balance > 0)
+    .sort((a, b) => b.balance - a.balance)[0];
+
+  let featured: LandingData["featured"] = null;
+  if (top) {
+    const ledger = await getLedger(shop.id, top.id);
+    if (ledger) {
+      featured = {
+        name: top.name,
+        phone: top.phone,
+        balance: top.balance,
+        entries: ledger.entries.slice(0, 3),
+      };
+    }
+  }
+
+  return {
+    shopName: shop.shopName,
+    totalBaaki: dash.totalBaaki,
+    customers: dash.customers.length,
+    collectedThisMonth: dash.collectedThisMonth,
+    months: report.months,
+    balance,
+    recent: dash.recent.slice(0, 5),
+    featured,
+    reminderText: buildReminderMessage(shop.reminderMessage, {
+      shop: shop.shopName,
+      customer: top?.name ?? "Customer",
+      amount: top?.balance ?? 0,
+    }),
+  };
 }
