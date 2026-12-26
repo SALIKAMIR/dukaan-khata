@@ -4,21 +4,39 @@ A simple udhaar (credit) ledger for small shop owners in India. It works on a ph
 
 A shop owner can keep a khata for every customer, add udhaar and payments, see the baaki of each customer, send a WhatsApp reminder in one tap, check reports, and print a statement.
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Landing page](docs/screenshots/landing.png)
 
 ## Screenshots
 
-| Customer ledger | Customers |
+| Dashboard | Customers |
 | --- | --- |
-| ![Customer ledger](docs/screenshots/customer-ledger.png) | ![Customers](docs/screenshots/customers.png) |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Customers](docs/screenshots/customers.png) |
+
+| Customer ledger | Add entry drawer |
+| --- | --- |
+| ![Customer ledger](docs/screenshots/customer-ledger.png) | ![Drawer](docs/screenshots/drawer-desktop.png) |
 
 | Reports | Printable statement |
 | --- | --- |
 | ![Reports](docs/screenshots/reports.png) | ![Statement](docs/screenshots/statement.png) |
 
-| Dashboard on a phone | Customer on a phone |
+| Sign in | Settings |
 | --- | --- |
-| ![Dashboard mobile](docs/screenshots/dashboard-mobile.png) | ![Customer mobile](docs/screenshots/customer-mobile.png) |
+| ![Sign in](docs/screenshots/login.png) | ![Settings](docs/screenshots/settings.png) |
+
+### On a phone
+
+| Landing | Dashboard |
+| --- | --- |
+| ![Landing mobile](docs/screenshots/landing-mobile-hero.png) | ![Dashboard mobile](docs/screenshots/dashboard-mobile.png) |
+
+| Customers | Add entry sheet |
+| --- | --- |
+| ![Customers mobile](docs/screenshots/customers-mobile.png) | ![Sheet mobile](docs/screenshots/drawer-mobile.png) |
+
+| Customer | Full landing page |
+| --- | --- |
+| ![Customer mobile](docs/screenshots/customer-mobile.png) | [Open the full mobile landing page](docs/screenshots/landing-mobile.png) |
 
 ## Features
 
@@ -33,6 +51,8 @@ A shop owner can keep a khata for every customer, add udhaar and payments, see t
 - Settings: shop name, owner phone and the WhatsApp reminder message.
 - Installable on a phone with the web app manifest.
 - Works well on small screens. No paid services and no external APIs.
+- Calm design: warm off-white paper, white cards with thin borders, one deep green accent, serif headings and tabular numbers.
+- Motion: quiet entrance and scroll reveals on the landing page, a side drawer on desktop and a bottom sheet on phone, bars that grow in with hover values, numbers that count up once, and a short "Saved" tick after a form submits. Everything turns off when the device asks for reduced motion.
 
 ## Tech
 
@@ -95,6 +115,7 @@ npm run db:seed
 
 - The database file is `prisma/dev.db`. It is not tracked in git. Run `npm run setup` once after cloning.
 - The app uses one SQLite file, so it runs on any laptop with no database server.
+- Fonts are loaded with `next/font` at build time, so the first build needs internet access once.
 - On a phone, open the site in the browser menu and choose "Add to home screen" to install it.
 - Amounts are stored as whole rupees. The baaki is always the sum of udhaar minus the sum of payments, so it stays correct even after you edit or delete entries.
 - Column names in the CSV files use simple English labels and open directly in Excel or Google Sheets.
