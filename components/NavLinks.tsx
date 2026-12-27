@@ -2,17 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, LayoutDashboard, Settings, Users } from "lucide-react";
+import {
+  BarChart3,
+  LayoutDashboard,
+  Package,
+  ReceiptText,
+  Settings,
+  Users,
+} from "lucide-react";
 
-const links = [
+const mainLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/sales", label: "Sales", icon: ReceiptText },
+  { href: "/products", label: "Products", icon: Package },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/reports", label: "Reports", icon: BarChart3 },
+];
+
+const sidebarLinks = [
+  ...mainLinks,
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export default function NavLinks({ variant }: { variant: "sidebar" | "bottom" }) {
   const pathname = usePathname();
+  const links = variant === "bottom" ? mainLinks : sidebarLinks;
   const activeIndex = Math.max(
     0,
     links.findIndex((l) => pathname === l.href || pathname.startsWith(l.href + "/")),
@@ -20,10 +34,10 @@ export default function NavLinks({ variant }: { variant: "sidebar" | "bottom" })
 
   if (variant === "bottom") {
     return (
-      <nav className="relative grid grid-cols-4" aria-label="Main">
+      <nav className="relative grid grid-cols-5" aria-label="Main">
         <span
           aria-hidden
-          className="absolute top-0 left-0 h-[2px] w-1/4 bg-accent transition-transform duration-300"
+          className="absolute top-0 left-0 h-[2px] w-1/5 bg-accent transition-transform duration-300"
           style={{
             transform: `translateX(${activeIndex * 100}%)`,
             transitionTimingFunction: "var(--ease-out)",
@@ -37,7 +51,7 @@ export default function NavLinks({ variant }: { variant: "sidebar" | "bottom" })
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors duration-200 ${
+              className={`flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium transition-colors duration-200 ${
                 active ? "text-accent" : "text-muted active:text-ink"
               }`}
             >
