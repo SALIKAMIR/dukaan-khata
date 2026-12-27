@@ -46,6 +46,9 @@ export type ShopSession = {
   phone: string;
   email: string;
   reminderMessage: string;
+  address: string | null;
+  billFooter: string;
+  lowStockLimit: number;
 };
 
 export const getShop = cache(async (): Promise<ShopSession | null> => {
@@ -69,6 +72,9 @@ export const getShop = cache(async (): Promise<ShopSession | null> => {
     phone: shop.phone,
     email: shop.email,
     reminderMessage: shop.reminderMessage,
+    address: shop.address,
+    billFooter: shop.billFooter,
+    lowStockLimit: shop.lowStockLimit,
   };
 });
 

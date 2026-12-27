@@ -16,6 +16,9 @@ export default async function SettingsPage() {
           shopName={shop.shopName}
           phone={shop.phone}
           reminderMessage={shop.reminderMessage}
+          address={shop.address ?? ""}
+          billFooter={shop.billFooter}
+          lowStockLimit={shop.lowStockLimit}
         />
       </div>
 
