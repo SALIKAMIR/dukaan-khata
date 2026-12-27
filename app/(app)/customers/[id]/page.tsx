@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { requireShop } from "@/lib/auth";
 import { getLedger } from "@/lib/data";
-import { formatDate, formatMoney, formatPhone, initials, todayStr } from "@/lib/format";
+import { getCustomerPurchases } from "@/lib/sales";
+import { billNoText, paymentLabel } from "@/lib/sales";
+import { formatDate, formatDateShort, formatMoney, formatPhone, initials, todayStr } from "@/lib/format";
 import { deleteEntryAction } from "@/lib/actions/entries";
 import AddEntryForm from "@/components/AddEntryForm";
 import ConfirmForm from "@/components/ConfirmForm";
@@ -24,6 +26,7 @@ export default async function CustomerPage({
   if (!data) notFound();
 
   const { customer, entries } = data;
+  const { purchases, totalBought, lastPurchase } = await getCustomerPurchases(shop.id, customer.id);
   const today = todayStr();
   const overdue =
     customer.balance > 0 && customer.reminderDate !== null && customer.reminderDate < today;
@@ -86,7 +89,7 @@ export default async function CustomerPage({
         />
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <div className="card p-4 sm:p-5">
           <div className="eyebrow text-[10px] sm:text-[11px]">Total baaki</div>
           <div
@@ -109,12 +112,77 @@ export default async function CustomerPage({
             <CountUp value={customer.totalPaid} money delay={140} />
           </div>
         </div>
+        <div className="card p-4 sm:p-5">
+          <div className="eyebrow text-[10px] sm:text-[11px]">Total bought</div>
+          <div className="display mt-2.5 text-lg leading-none text-ink sm:text-2xl">
+            <CountUp value={totalBought} money delay={210} />
+          </div>
+        </div>
+        <div className="card p-4 sm:p-5">
+          <div className="eyebrow text-[10px] sm:text-[11px]">Last purchase</div>
+          <div className={`display mt-2.5 text-lg leading-none sm:text-2xl ${lastPurchase ? "text-ink" : "text-muted"}`}>
+            {lastPurchase ? formatDateShort(lastPurchase) : "None"}
+          </div>
+        </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr] lg:items-start">
         <div id="add-entry" className="card scroll-mt-4 p-5 sm:p-6">
           <h2 className="eyebrow mb-5 text-ink">Add entry</h2>
           <AddEntryForm customerId={customer.id} today={today} />
+        </div>
+
+        <div className="space-y-4">
+        <div className="card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <h2 className="eyebrow text-ink">Purchases</h2>
+            <span className="num text-xs text-muted">
+              {purchases.length} {purchases.length === 1 ? "bill" : "bills"}
+            </span>
+          </div>
+          {purchases.length === 0 ? (
+            <div className="px-5 py-6 text-sm text-ink-soft">No purchases yet.</div>
+          ) : (
+            <div className="divide-y divide-line">
+              {purchases.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/sales/${p.id}`}
+                  className={`row-rule flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-paper/50 ${
+                    p.status === "RETURNED" ? "opacity-70" : ""
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="num text-sm font-semibold text-ink">
+                        #{billNoText(p.billNo)}
+                      </span>
+                      {p.status === "RETURNED" ? (
+                        <span className="rounded-md bg-paper px-1.5 py-0.5 text-[11px] font-medium text-muted">
+                          Returned
+                        </span>
+                      ) : (
+                        <span
+                          className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
+                            p.paymentMode === "UDHAAR"
+                              ? "bg-accent-soft text-accent"
+                              : "bg-paper text-ink-soft"
+                          }`}
+                        >
+                          {paymentLabel(p.paymentMode)}
+                        </span>
+                      )}
+                      <span className="num text-xs text-muted">{formatDateShort(p.date)}</span>
+                    </div>
+                    <div className="mt-0.5 truncate text-xs text-muted">{p.summary}</div>
+                  </div>
+                  <div className="num shrink-0 text-right text-sm font-semibold text-ink">
+                    {formatMoney(p.total)}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="card overflow-hidden">
@@ -178,6 +246,7 @@ export default async function CustomerPage({
               })}
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

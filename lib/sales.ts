@@ -200,6 +200,50 @@ export async function saleHasLaterPayment(sale: {
   return hasPaymentAfterEntry(sale.customerId, sale.khataEntry);
 }
 
+export type CustomerPurchase = {
+  id: string;
+  billNo: number;
+  date: string;
+  paymentMode: string;
+  total: number;
+  status: string;
+  summary: string;
+};
+
+/** Purchase history for a customer, newest first, with total bought and last purchase date. */
+export async function getCustomerPurchases(
+  shopId: string,
+  customerId: string,
+): Promise<{ purchases: CustomerPurchase[]; totalBought: number; lastPurchase: string | null }> {
+  const sales = await db.sale.findMany({
+    where: { shopId, customerId },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    select: {
+      id: true,
+      billNo: true,
+      date: true,
+      paymentMode: true,
+      total: true,
+      status: true,
+      items: { select: { name: true, qtyMilli: true, unit: true }, orderBy: { id: "asc" } },
+    },
+  });
+  const completed = sales.filter((s) => s.status === "COMPLETED");
+  return {
+    purchases: sales.map((s) => ({
+      id: s.id,
+      billNo: s.billNo,
+      date: s.date,
+      paymentMode: s.paymentMode,
+      total: s.total,
+      status: s.status,
+      summary: itemsSummary(s.items),
+    })),
+    totalBought: completed.reduce((sum, s) => sum + s.total, 0),
+    lastPurchase: completed[0]?.date ?? null,
+  };
+}
+
 /** For a saved sale: true when its linked udhaar entry has a later PAYMENT. */
 export async function getSaleHasLaterPayment(shopId: string, saleId: string): Promise<boolean> {
   const sale = await db.sale.findFirst({
