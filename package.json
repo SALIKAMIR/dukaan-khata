@@ -7,9 +7,10 @@
     "build": "next build",
     "start": "next start",
     "postinstall": "prisma generate",
-    "db:push": "prisma db push",
+    "db:push": "prisma migrate deploy",
+    "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "setup": "prisma db push && tsx prisma/seed.ts"
+    "setup": "prisma migrate deploy && tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",

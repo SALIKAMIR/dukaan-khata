@@ -8,16 +8,22 @@ datasource db {
 }
 
 model Shop {
-  id              String     @id @default(cuid())
+  id              String      @id @default(cuid())
   shopName        String
   ownerName       String
   phone           String
-  email           String     @unique
+  email           String      @unique
   passwordHash    String
-  reminderMessage String     @default("Namaste {customer}, aapka {shop} par Rs {amount} baaki hai. Kripya jaldi bhugtan karein. Dhanyavaad.")
-  createdAt       DateTime   @default(now())
+  reminderMessage String      @default("Namaste {customer}, aapka {shop} par Rs {amount} baaki hai. Kripya jaldi bhugtan karein. Dhanyavaad.")
+  address         String?
+  billFooter      String      @default("Dhanyavaad. Phir aaiye.")
+  lowStockLimit   Int         @default(5)
+  createdAt       DateTime    @default(now())
   customers       Customer[]
   sessions        Session[]
+  products        Product[]
+  sales           Sale[]
+  stockMoves      StockMove[]
 }
 
 model Session {
@@ -41,6 +47,7 @@ model Customer {
   createdAt    DateTime @default(now())
   shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
   entries      Entry[]
+  sales        Sale[]
 
   @@index([shopId])
 }
@@ -52,9 +59,94 @@ model Entry {
   amount     Int
   note       String?
   date       String
+  saleId     String?  @unique
   createdAt  DateTime @default(now())
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sale       Sale?    @relation(fields: [saleId], references: [id], onDelete: Cascade)
 
   @@index([customerId, date])
   @@index([date])
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  shopId        String
+  name          String
+  category      String?
+  unit          String      @default("PIECE")
+  price         Int
+  costPrice     Int
+  stockMilli    Int         @default(0)
+  lowStockLimit Int?
+  sku           String?
+  archived      Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  shop          Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  saleItems     SaleItem[]
+  moves         StockMove[]
+
+  @@index([shopId])
+  @@index([shopId, archived])
+}
+
+model StockMove {
+  id        String   @id @default(cuid())
+  shopId    String
+  productId String
+  type      String
+  qtyMilli  Int
+  note      String?
+  supplier  String?
+  date      String
+  saleId    String?
+  createdAt DateTime @default(now())
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sale      Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, productId])
+  @@index([saleId])
+}
+
+model Sale {
+  id           String      @id @default(cuid())
+  shopId       String
+  billNo       Int
+  customerId   String?
+  customerName String?
+  date         String
+  paymentMode  String
+  subTotal     Int
+  discount     Int         @default(0)
+  total        Int
+  note         String?
+  status       String      @default("COMPLETED")
+  returnedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  shop         Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items        SaleItem[]
+  moves        StockMove[]
+  khataEntry   Entry?
+
+  @@unique([shopId, billNo])
+  @@index([shopId, date])
+  @@index([customerId])
+}
+
+model SaleItem {
+  id        String   @id @default(cuid())
+  saleId    String
+  productId String?
+  name      String
+  unit      String
+  qtyMilli  Int
+  rate      Int
+  costPrice Int
+  lineTotal Int
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([saleId])
 }
