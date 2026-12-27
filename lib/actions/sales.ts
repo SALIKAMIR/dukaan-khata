@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getShop } from "@/lib/auth";
 import {
@@ -259,4 +260,79 @@ export async function createSaleAction(
     console.error(err);
     return { error: "The sale could not be saved. Try again." };
   }
+}
+
+/** Delete a bill: stock back, linked khata entry removed, sale row gone. Blocked for returned bills and for udhaar bills with a later payment. */
+export async function deleteSaleAction(
+  saleId: string,
+  _prev: SaleActionState,
+  _formData: FormData,
+): Promise<SaleActionState> {
+  const shop = await getShop();
+  if (!shop) return { error: "Your session has ended. Sign in again." };
+
+  let customerId: string | null = null;
+  try {
+    customerId = await db.$transaction(async (tx) => {
+      const sale = await tx.sale.findFirst({
+        where: { id: saleId, shopId: shop.id },
+        include: { items: true, khataEntry: true },
+      });
+      if (!sale) throw new SaleError("Bill not found.");
+      if (sale.status === "RETURNED") throw new SaleError("Returned bills cannot be deleted.");
+
+      const entry = sale.khataEntry;
+      if (entry && sale.customerId) {
+        const later = await tx.entry.count({
+          where: {
+            customerId: sale.customerId,
+            type: "PAYMENT",
+            id: { not: entry.id },
+            OR: [
+              { date: { gt: entry.date } },
+              { date: entry.date, createdAt: { gt: entry.createdAt } },
+            ],
+          },
+        });
+        if (later > 0) {
+          throw new SaleError(
+            "A payment was recorded after this udhaar bill. It cannot be deleted.",
+          );
+        }
+      }
+
+      // Put stock back for every item that still has a product.
+      for (const item of sale.items) {
+        if (!item.productId) continue;
+        await tx.product.updateMany({
+          where: { id: item.productId, shopId: shop.id },
+          data: { stockMilli: { increment: item.qtyMilli } },
+        });
+      }
+      const moves = sale.items
+        .filter((i) => i.productId)
+        .map((i) => ({
+          shopId: shop.id,
+          productId: i.productId!,
+          type: "SALE_DELETE",
+          qtyMilli: i.qtyMilli,
+          date: todayStr(),
+          note: `Bill ${billNoText(sale.billNo)} deleted`,
+          saleId: sale.id,
+        }));
+      if (moves.length > 0) await tx.stockMove.createMany({ data: moves });
+
+      if (entry) await tx.entry.delete({ where: { id: entry.id } });
+      await tx.sale.delete({ where: { id: sale.id } });
+      return sale.customerId;
+    });
+
+  } catch (err) {
+    if (err instanceof SaleError) return { error: err.message };
+    console.error(err);
+    return { error: "The bill could not be deleted. Try again." };
+  }
+
+  revalidateSales(customerId);
+  redirect("/sales");
 }

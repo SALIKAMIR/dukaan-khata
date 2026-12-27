@@ -199,3 +199,16 @@ export async function saleHasLaterPayment(sale: {
   if (!sale.customerId || !sale.khataEntry) return false;
   return hasPaymentAfterEntry(sale.customerId, sale.khataEntry);
 }
+
+/** For a saved sale: true when its linked udhaar entry has a later PAYMENT. */
+export async function getSaleHasLaterPayment(shopId: string, saleId: string): Promise<boolean> {
+  const sale = await db.sale.findFirst({
+    where: { id: saleId, shopId },
+    select: {
+      customerId: true,
+      khataEntry: { select: { id: true, date: true, createdAt: true } },
+    },
+  });
+  if (!sale) return false;
+  return saleHasLaterPayment(sale);
+}

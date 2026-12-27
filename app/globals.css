@@ -870,7 +870,7 @@ html.dk-open {
   animation-delay: var(--d, 0ms);
 }
 
-/* --- Rubber stamp on the statement --- */
+/* --- Rubber stamp on the statement and bills --- */
 @keyframes stampIn {
   0% {
     opacity: 0;
@@ -933,6 +933,32 @@ html.dk-open {
   animation: fadeIn 0.35s ease 0.35s forwards;
 }
 
+/* --- Rubber stamp on the bill paper --- */
+.bill-stamp {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  padding: 3px 9px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  color: var(--color-accent);
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  transform: rotate(-8deg);
+  pointer-events: none;
+  animation: stampIn 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.15s both;
+}
+.bill-stamp[data-kind="udhaar"] {
+  color: var(--color-ink-soft);
+}
+.bill-stamp[data-kind="returned"] {
+  color: var(--color-danger);
+}
+
 /* Print: clean A4 statement, black on white */
 @media print {
   .no-print {
@@ -990,6 +1016,20 @@ html.dk-open {
   .statement-stamp svg circle {
     fill: none !important;
     stroke: #000000 !important;
+  }
+  .bill-stamp {
+    color: #000000 !important;
+    mix-blend-mode: normal !important;
+    opacity: 1 !important;
+    animation: none !important;
+    transform: rotate(-8deg) !important;
+  }
+  .bill-paper {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
   }
 }
 
