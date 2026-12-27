@@ -2,8 +2,12 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { MessageCircle, Printer, Trash2 } from "lucide-react";
-import { deleteSaleAction, type SaleActionState } from "@/lib/actions/sales";
+import { MessageCircle, Printer, RotateCcw, Trash2 } from "lucide-react";
+import {
+  deleteSaleAction,
+  returnSaleAction,
+  type SaleActionState,
+} from "@/lib/actions/sales";
 
 const initial: SaleActionState = {};
 
@@ -20,7 +24,14 @@ export default function SaleActions({
   hasLaterPayment: boolean;
   whatsappHref: string | null;
 }) {
-  const [state, action, pending] = useActionState(deleteSaleAction.bind(null, saleId), initial);
+  const [deleteState, deleteAction, deleting] = useActionState(
+    deleteSaleAction.bind(null, saleId),
+    initial,
+  );
+  const [returnState, returnAction, returning] = useActionState(
+    returnSaleAction.bind(null, saleId),
+    initial,
+  );
 
   const blocked = onKhata && hasLaterPayment;
 
@@ -52,11 +63,34 @@ export default function SaleActions({
         <div className="mt-4 space-y-3 border-t border-line pt-4">
           {blocked ? (
             <p className="rounded-lg bg-paper px-3 py-2 text-sm text-ink-soft">
-              A payment was recorded after this udhaar bill, so it cannot be deleted.
+              A payment was recorded after this udhaar bill. It cannot be returned or deleted.
             </p>
           ) : null}
           <form
-            action={action}
+            action={returnAction}
+            onSubmit={(e) => {
+              if (
+                !window.confirm(
+                  onKhata
+                    ? "Return this bill? Stock goes back and the linked khata entry is removed."
+                    : "Return this bill? Stock goes back and the bill is marked returned.",
+                )
+              ) {
+                e.preventDefault();
+              }
+            }}
+          >
+            <button
+              type="submit"
+              className="btn-secondary w-full"
+              disabled={returning || deleting || blocked}
+            >
+              <RotateCcw className="h-4 w-4" />
+              {returning ? "Returning..." : "Return bill"}
+            </button>
+          </form>
+          <form
+            action={deleteAction}
             onSubmit={(e) => {
               if (
                 !window.confirm(
@@ -69,14 +103,23 @@ export default function SaleActions({
               }
             }}
           >
-            <button type="submit" className="btn-danger w-full" disabled={pending || blocked}>
+            <button
+              type="submit"
+              className="btn-danger w-full"
+              disabled={deleting || returning || blocked}
+            >
               <Trash2 className="h-4 w-4" />
-              {pending ? "Deleting..." : "Delete bill"}
+              {deleting ? "Deleting..." : "Delete bill"}
             </button>
           </form>
-          {state.error ? (
+          {returnState.error ? (
             <p className="text-sm text-danger" role="alert">
-              {state.error}
+              {returnState.error}
+            </p>
+          ) : null}
+          {deleteState.error ? (
+            <p className="text-sm text-danger" role="alert">
+              {deleteState.error}
             </p>
           ) : null}
         </div>

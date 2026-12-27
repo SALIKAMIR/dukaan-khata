@@ -336,3 +336,81 @@ export async function deleteSaleAction(
   revalidateSales(customerId);
   redirect("/sales");
 }
+
+/** Full return of a bill: stock back, linked udhaar entry removed, bill marked RETURNED. Blocked when a later payment exists. */
+export async function returnSaleAction(
+  saleId: string,
+  _prev: SaleActionState,
+  _formData: FormData,
+): Promise<SaleActionState> {
+  const shop = await getShop();
+  if (!shop) return { error: "Your session has ended. Sign in again." };
+
+  try {
+    const customerId = await db.$transaction(async (tx) => {
+      const sale = await tx.sale.findFirst({
+        where: { id: saleId, shopId: shop.id },
+        include: { items: true, khataEntry: true },
+      });
+      if (!sale) throw new SaleError("Bill not found.");
+      if (sale.status === "RETURNED") throw new SaleError("This bill is already returned.");
+
+      const entry = sale.khataEntry;
+      if (entry && sale.customerId) {
+        const later = await tx.entry.count({
+          where: {
+            customerId: sale.customerId,
+            type: "PAYMENT",
+            id: { not: entry.id },
+            OR: [
+              { date: { gt: entry.date } },
+              { date: entry.date, createdAt: { gt: entry.createdAt } },
+            ],
+          },
+        });
+        if (later > 0) {
+          throw new SaleError(
+            "A payment was recorded after this udhaar bill. It cannot be returned.",
+          );
+        }
+      }
+
+      // Put stock back for every item that still has a product.
+      for (const item of sale.items) {
+        if (!item.productId) continue;
+        await tx.product.updateMany({
+          where: { id: item.productId, shopId: shop.id },
+          data: { stockMilli: { increment: item.qtyMilli } },
+        });
+      }
+      const moves = sale.items
+        .filter((i) => i.productId)
+        .map((i) => ({
+          shopId: shop.id,
+          productId: i.productId!,
+          type: "SALE_RETURN",
+          qtyMilli: i.qtyMilli,
+          date: todayStr(),
+          note: `Bill ${billNoText(sale.billNo)} returned`,
+          saleId: sale.id,
+        }));
+      if (moves.length > 0) await tx.stockMove.createMany({ data: moves });
+
+      if (entry) await tx.entry.delete({ where: { id: entry.id } });
+      await tx.sale.update({
+        where: { id: sale.id },
+        data: { status: "RETURNED", returnedAt: new Date() },
+      });
+      return sale.customerId;
+    });
+
+    revalidateSales(customerId);
+  } catch (err) {
+    if (err instanceof SaleError) return { error: err.message };
+    console.error(err);
+    return { error: "The bill could not be returned. Try again." };
+  }
+
+  revalidatePath(`/sales/${saleId}`);
+  redirect(`/sales/${saleId}`);
+}
