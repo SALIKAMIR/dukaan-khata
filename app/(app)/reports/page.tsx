@@ -126,8 +126,8 @@ export default async function ReportsPage({
                 <div key={item.key} className="flex items-center gap-3 px-5 py-3">
                   <span className="num w-4 shrink-0 text-xs text-muted">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-ink">{item.name}</div>
-                    <div className="num text-xs text-muted">
+                    <div className="text-sm leading-snug font-medium text-ink">{item.name}</div>
+                    <div className="num mt-0.5 text-xs text-muted">
                       {formatQty(item.qtyMilli, item.unit)} sold
                     </div>
                   </div>
@@ -160,10 +160,9 @@ export default async function ReportsPage({
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-ink">{c.name}</div>
-                    <div className="num text-xs text-muted">
+                    <div className="text-sm leading-snug font-medium text-ink">{c.name}</div>
+                    <div className="num mt-0.5 text-xs text-muted">
                       {c.bills} {c.bills === 1 ? "bill" : "bills"}
-                      {c.phone ? ` · ${formatPhone(c.phone)}` : ""}
                     </div>
                   </div>
                   <div className="num shrink-0 text-sm font-semibold text-ink">
