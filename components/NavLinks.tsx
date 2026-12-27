@@ -54,7 +54,7 @@ export default function NavLinks({ variant }: { variant: "sidebar" | "bottom" })
     <div className="relative">
       <span
         aria-hidden
-        className="absolute top-0 left-0 h-10 w-full rounded-lg bg-accent-soft transition-transform duration-300"
+        className="nav-indicator absolute top-0 left-0 h-10 w-full rounded-lg bg-accent-soft transition-transform duration-300"
         style={{
           transform: `translateY(${activeIndex * 44}px)`,
           transitionTimingFunction: "var(--ease-out)",

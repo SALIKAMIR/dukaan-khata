@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     serverActions: {
-      allowedOrigins: ["localhost:3000", "*.freebuff.site"],
+      allowedOrigins: ["localhost:3000", "*.freebuff.site", "*.agent37.app"],
     },
   },
 };

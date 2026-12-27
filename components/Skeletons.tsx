@@ -1,5 +1,20 @@
+import BrandMark from "@/components/BrandMark";
+
 export function SkeletonLine({ className = "" }: { className?: string }) {
   return <div className={`skeleton h-3.5 ${className}`} />;
+}
+
+/** Brand mark that redraws itself while the next page loads. */
+export function SkeletonBrand() {
+  return (
+    <div className="flex items-center gap-3">
+      <BrandMark size={44} loop />
+      <div className="flex-1 space-y-2">
+        <div className="skeleton h-5 w-40" />
+        <div className="skeleton h-3 w-24" />
+      </div>
+    </div>
+  );
 }
 
 export function SkeletonTitle() {
@@ -39,7 +54,8 @@ export function SkeletonList({ rows = 5 }: { rows?: number }) {
 export function SkeletonPage() {
   return (
     <div aria-hidden>
-      <SkeletonTitle />
+      <SkeletonBrand />
+      <div className="mt-7" />
       <SkeletonStats />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <SkeletonList rows={4} />

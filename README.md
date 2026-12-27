@@ -2,11 +2,25 @@
 
 A simple udhaar (credit) ledger for small shop owners in India. It works on a phone first and also looks good on a laptop.
 
+Its look comes from the **bahi-khata**, the ruled cash ledger booklet every shop keeps: ruled ledger lines, a cloth-bound spine, ink on warm paper and a rubber stamp, with one deep green ink accent.
+
 A shop owner can keep a khata for every customer, add udhaar and payments, see the baaki of each customer, send a WhatsApp reminder in one tap, check reports, and print a statement.
 
-![Landing page](docs/screenshots/landing.png)
+![Landing page with the live sample khata](docs/screenshots/landing.png)
 
 ## Screenshots
+
+| Opening sequence | Ruled khata page |
+| --- | --- |
+| ![Opening](docs/screenshots/opening.png) | ![Ruled ledger](docs/screenshots/landing-ledger.png) |
+
+| Page-turn reminder section | Pinned steps |
+| --- | --- |
+| ![Reminders](docs/screenshots/landing-remind.png) | ![Steps](docs/screenshots/landing-pinned.png) |
+
+| Ink band | Empty state |
+| --- | --- |
+| ![Ink band](docs/screenshots/landing-inkband.png) | ![Empty state](docs/screenshots/empty-customers.png) |
 
 | Dashboard | Customers |
 | --- | --- |
@@ -26,17 +40,23 @@ A shop owner can keep a khata for every customer, add udhaar and payments, see t
 
 ### On a phone
 
-| Landing | Dashboard |
+| Landing hero | Ruled khata page |
 | --- | --- |
-| ![Landing mobile](docs/screenshots/landing-mobile-hero.png) | ![Dashboard mobile](docs/screenshots/dashboard-mobile.png) |
+| ![Landing mobile](docs/screenshots/landing-mobile-hero.png) | ![Ruled ledger mobile](docs/screenshots/landing-mobile-ledger.png) |
+
+| Pinned step | Dashboard |
+| --- | --- |
+| ![Pinned step mobile](docs/screenshots/landing-mobile-pinned.png) | ![Dashboard mobile](docs/screenshots/dashboard-mobile.png) |
 
 | Customers | Add entry sheet |
 | --- | --- |
 | ![Customers mobile](docs/screenshots/customers-mobile.png) | ![Sheet mobile](docs/screenshots/drawer-mobile.png) |
 
-| Customer | Full landing page |
+| Customer | Statement |
 | --- | --- |
-| ![Customer mobile](docs/screenshots/customer-mobile.png) | [Open the full mobile landing page](docs/screenshots/landing-mobile.png) |
+| ![Customer mobile](docs/screenshots/customer-mobile.png) | ![Statement mobile](docs/screenshots/statement-mobile.png) |
+
+[Open the full mobile landing page](docs/screenshots/landing-mobile.png)
 
 ## Features
 
@@ -46,13 +66,31 @@ A shop owner can keep a khata for every customer, add udhaar and payments, see t
 - Dashboard: total baaki, collected today, collected this month, customers with baaki sorted by largest, overdue customers and recent activity.
 - WhatsApp reminder: one tap opens WhatsApp with a ready message that has the shop name, customer name and amount due. The message template can be changed in Settings.
 - Reminder date per customer and an overdue list for customers who passed their reminder date.
-- Reports: monthly given and received for the last 6 months with a simple bar chart, top 5 customers by baaki, CSV export for customers and ledger.
-- Printable customer statement with a clean print layout.
-- Settings: shop name, owner phone and the WhatsApp reminder message.
+- Reports: monthly given and received for the last 6 months with a bar chart, top customers by baaki, CSV export for customers and ledger.
+- Printable customer statement with a clean print layout and a "Baaki" or "Paid" rubber stamp.
+- Settings: shop name, owner phone and the WhatsApp reminder message. The shop name and its initials in the brand mark carry through the sidebar and dashboard.
 - Installable on a phone with the web app manifest.
 - Works well on small screens. No paid services and no external APIs.
-- Calm design: warm off-white paper, white cards with thin borders, one deep green accent, serif headings and tabular numbers.
-- Motion: quiet entrance and scroll reveals on the landing page, a side drawer on desktop and a bottom sheet on phone, bars that grow in with hover values, numbers that count up once, and a short "Saved" tick after a form submits. Everything turns off when the device asks for reduced motion.
+
+## Design and motion
+
+Everything is hand built with CSS, SVG and a little React state. No animation or chart library.
+
+- **Brand mark**: a cloth-bound ledger booklet with a "DK" monogram and a ruled line running through it. Its strokes draw in with `stroke-dashoffset`. Each shop gets its own initials in the mark in the sidebar, mobile header and dashboard. The same mark redraws in a loop as the loading state.
+- **Opening sequence**: on the first visit in a session, the landing page shows a 1.5 second khata opening: the mark draws on ruled paper, then the cover slides open and the hero rises in. Any click or key skips it. It never plays with reduced motion.
+- **Live hero sample**: the sample khata on the landing page has small `+ Udhaar` and `+ Payment` buttons. The baaki ticker rolls to the new number, the ruled bar strip changes and the new row slides in. Nothing is saved.
+- **Ruled khata page**: rows draw in with an ink rule as they scroll into view, and each running balance counts up from the row above.
+- **Page turn**: the reminder section sits on a leaf bound at the cloth spine and turns flat like the next khata page when it scrolls into view.
+- **Pinned steps**: three sticky cards (write udhaar, send reminder, tick when money comes) stack over each other, each with its own line illustration that draws in.
+- **Ink band**: a full-width deep green band where the collected-this-month number counts up and a hand-drawn underline inks itself.
+- **Count-ups**: dashboard cards, customer totals, report totals, the statement total and the landing numbers count up once in view. When a value changes after adding or deleting an entry, the number ticks from the old value to the new one with a soft roll, and the new ledger row slides in. Printing always shows the final number.
+- **Charts**: the six-month bars grow one by one when the chart scrolls into view, with a hover tooltip. "Baaki over time" is an SVG ink line that draws in from left to right with a dot on the latest month and hover values.
+- **Identity in the app**: the shop name sits in the serif display face with an ink reveal in the sidebar, mobile header and dashboard. The dashboard header has a thin ruled-paper texture. The active nav tab gets a sliding pill with an ink underline, and list rows show a ruled ink line on hover.
+- **Statement stamp**: an SVG rubber stamp rotates in and presses onto the statement on load: "Paid" when the baaki is zero, "Baaki" otherwise. In print it turns clean black on white.
+- **Empty states**: line-drawn illustrations (a khata booklet, a blank page, a search page, a tick) draw in with one short line and one action.
+- **Route transitions**: a fast page wipe from the spine under 300 ms, with the nav indicator sliding.
+- **Paper grain**: a soft static grain on the paper background.
+- Every animation turns off with `prefers-reduced-motion` and the final state is shown instead. Motion sticks to transform, opacity and SVG stroke drawing.
 
 ## Tech
 
@@ -60,7 +98,7 @@ A shop owner can keep a khata for every customer, add udhaar and payments, see t
 - Tailwind CSS
 - SQLite with Prisma
 - Email and password login with hashed passwords and an http-only session cookie
-- No chart library, no auth library, no paid services
+- No chart library, no animation library, no auth library, no paid services
 
 ## Run on your laptop
 
@@ -115,7 +153,7 @@ npm run db:seed
 
 - The database file is `prisma/dev.db`. It is not tracked in git. Run `npm run setup` once after cloning.
 - The app uses one SQLite file, so it runs on any laptop with no database server.
-- Fonts are loaded with `next/font` at build time, so the first build needs internet access once.
+- Fonts (Fraunces for display and Inter for body) are loaded with `next/font` at build time, so the first build needs internet access once.
 - On a phone, open the site in the browser menu and choose "Add to home screen" to install it.
 - Amounts are stored as whole rupees. The baaki is always the sum of udhaar minus the sum of payments, so it stays correct even after you edit or delete entries.
 - Column names in the CSV files use simple English labels and open directly in Excel or Google Sheets.
@@ -129,7 +167,13 @@ app/
   (print)/statement/ Printable customer statement
   api/export/        CSV export endpoints
   manifest.ts        Web app manifest
-components/          Forms, dialogs, navigation and small UI parts
+components/
+  BrandMark.tsx      Animated khata booklet mark
+  EmptyState.tsx     Line-drawn empty states
+  StatementStamp.tsx Rubber stamp for the statement
+  landing/           Opening cover, live hero khata, ruled ledger, page turn, pinned steps, ink band
+  motion/            Reveal and CountUp
+  charts/            BarChart and BalanceStrip
 lib/
   actions/           Server actions for auth, customers, entries and settings
   auth.ts            Sessions and the signed-in shop

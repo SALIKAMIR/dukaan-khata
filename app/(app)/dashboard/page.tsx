@@ -12,6 +12,8 @@ import {
 } from "@/lib/format";
 import CountUp from "@/components/motion/CountUp";
 import BalanceStrip from "@/components/charts/BalanceStrip";
+import BrandMark from "@/components/BrandMark";
+import EmptyState from "@/components/EmptyState";
 
 export const metadata = { title: "Dashboard · Dukaan Khata" };
 
@@ -47,18 +49,33 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <div className="eyebrow">Overview</div>
-          <h1 className="display mt-2 text-[28px] leading-none text-ink">Dashboard</h1>
+      {/* Ruled khata header with the shop name */}
+      <header className="ruled-paper -mx-4 -mt-6 mb-6 border-b border-line px-4 pt-6 pb-5 sm:px-5 md:-mx-10 md:-mt-10 md:px-10 md:pt-8">
+        <div className="flex items-end justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <BrandMark
+              size={46}
+              label={initials(shop.shopName)}
+              className="hidden shrink-0 md:block"
+            />
+            <div className="min-w-0">
+              <div className="eyebrow">Dukaan Khata · Overview</div>
+              <h1
+                className="ink-reveal display mt-2 truncate text-[28px] leading-[1.05] text-ink sm:text-[34px]"
+                title={shop.shopName}
+              >
+                {shop.shopName}
+              </h1>
+            </div>
+          </div>
+          <div className="hidden shrink-0 text-right sm:block">
+            <div className="eyebrow">As on</div>
+            <div className="num mt-1.5 text-xs text-muted">{formatDate(todayStr())}</div>
+          </div>
         </div>
-        <div className="hidden text-right sm:block">
-          <div className="eyebrow">As on</div>
-          <div className="num mt-1.5 text-xs text-muted">{formatDate(todayStr())}</div>
-        </div>
-      </div>
+      </header>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s, i) => (
           <div key={s.label} className="card p-4 sm:p-5">
             <div className="eyebrow text-[10px] sm:text-[11px]">{s.label}</div>
@@ -74,12 +91,13 @@ export default async function DashboardPage() {
       </div>
 
       {!hasCustomers ? (
-        <div className="card mt-5 flex flex-col items-center px-6 py-16 text-center">
-          <div className="display text-xl text-ink">No customers yet.</div>
-          <Link href="/customers" className="btn-primary mt-5">
-            <UserPlus className="h-4 w-4" />
-            Add customer
-          </Link>
+        <div className="card mt-5">
+          <EmptyState art="khata" title="No customers yet.">
+            <Link href="/customers" className="btn-primary">
+              <UserPlus className="h-4 w-4" />
+              Add customer
+            </Link>
+          </EmptyState>
         </div>
       ) : (
         <>
@@ -114,7 +132,7 @@ export default async function DashboardPage() {
                     <Link
                       key={c.id}
                       href={`/customers/${c.id}`}
-                      className="row-enter press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
+                      className="row-enter row-rule press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
                       style={{ "--row-delay": `${120 + i * 50}ms` } as React.CSSProperties}
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-danger-soft text-[11px] font-semibold text-danger">
@@ -146,16 +164,14 @@ export default async function DashboardPage() {
                 </Link>
               </div>
               {topCustomers.length === 0 ? (
-                <div className="px-5 py-10 text-center text-sm text-ink-soft">
-                  No pending udhaar.
-                </div>
+                <EmptyState art="check" title="No pending udhaar." />
               ) : (
                 <div className="divide-y divide-line">
                   {topCustomers.map((c, i) => (
                     <Link
                       key={c.id}
                       href={`/customers/${c.id}`}
-                      className="row-enter press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
+                      className="row-enter row-rule press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
                       style={{ "--row-delay": `${180 + i * 45}ms` } as React.CSSProperties}
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[11px] font-semibold text-accent">
@@ -179,9 +195,7 @@ export default async function DashboardPage() {
                 <h2 className="eyebrow text-ink">Recent activity</h2>
               </div>
               {recent.length === 0 ? (
-                <div className="px-5 py-10 text-center text-sm text-ink-soft">
-                  No entries yet.
-                </div>
+                <EmptyState art="page" title="No entries yet." />
               ) : (
                 <div className="divide-y divide-line">
                   {recent.map((e, i) => {
@@ -190,7 +204,7 @@ export default async function DashboardPage() {
                       <Link
                         key={e.id}
                         href={`/customers/${e.customerId}`}
-                        className="row-enter press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
+                        className="row-enter row-rule press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
                         style={{ "--row-delay": `${240 + i * 45}ms` } as React.CSSProperties}
                       >
                         <div className="min-w-0 flex-1">

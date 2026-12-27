@@ -9,6 +9,7 @@ import { formatMoney, formatPhone, initials } from "@/lib/format";
 import Drawer from "@/components/Drawer";
 import CustomerForm from "@/components/CustomerForm";
 import AddEntryForm from "@/components/AddEntryForm";
+import EmptyState from "@/components/EmptyState";
 
 type DrawerState =
   | { kind: "add" }
@@ -65,16 +66,17 @@ export default function CustomersView({
       </div>
 
       {!hasCustomers ? (
-        <div className="card mt-6 flex flex-col items-center px-6 py-16 text-center">
-          <div className="display text-xl text-ink">No customers yet.</div>
-          <button
-            type="button"
-            onClick={() => setDrawer({ kind: "add" })}
-            className="btn-primary mt-5"
-          >
-            <UserPlus className="h-4 w-4" />
-            Add customer
-          </button>
+        <div className="card mt-6">
+          <EmptyState art="khata" title="No customers yet.">
+            <button
+              type="button"
+              onClick={() => setDrawer({ kind: "add" })}
+              className="btn-primary"
+            >
+              <UserPlus className="h-4 w-4" />
+              Add customer
+            </button>
+          </EmptyState>
         </div>
       ) : (
         <>
@@ -106,8 +108,16 @@ export default function CustomersView({
           </div>
 
           {filtered.length === 0 ? (
-            <div className="card mt-2 px-6 py-14 text-center text-sm text-ink-soft">
-              No customer found.
+            <div className="card mt-2">
+              <EmptyState art="search" title="No customer found.">
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="btn-secondary btn-sm"
+                >
+                  Clear search
+                </button>
+              </EmptyState>
             </div>
           ) : (
             <div className="card mt-2 divide-y divide-line overflow-hidden">
@@ -118,7 +128,7 @@ export default function CustomersView({
                 return (
                   <div
                     key={c.id}
-                    className={`group flex items-center gap-1 pr-2 transition-colors hover:bg-paper/60 ${
+                    className={`row-rule group flex items-center gap-1 pr-2 transition-colors hover:bg-paper/60 ${
                       isNew ? "row-enter" : ""
                     }`}
                     style={

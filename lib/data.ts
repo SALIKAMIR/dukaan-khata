@@ -323,6 +323,7 @@ export type LandingData = {
     phone: string;
     balance: number;
     entries: LedgerEntry[];
+    preview: LedgerEntry[];
   } | null;
   reminderText: string;
 };
@@ -357,6 +358,7 @@ export async function getLandingData(): Promise<LandingData | null> {
         phone: top.phone,
         balance: top.balance,
         entries: ledger.entries.slice(0, 3),
+        preview: ledger.entries.slice(0, 6).reverse(),
       };
     }
   }

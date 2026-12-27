@@ -5,10 +5,12 @@ import { useEffect, useRef } from "react";
 export default function Reveal({
   children,
   delay = 0,
+  variant = "up",
   className = "",
 }: {
   children: React.ReactNode;
   delay?: number;
+  variant?: "up" | "ink";
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -42,7 +44,7 @@ export default function Reveal({
   return (
     <div
       ref={ref}
-      className={`reveal ${className}`}
+      className={`reveal ${variant === "ink" ? "reveal-ink" : ""} ${className}`}
       style={{ "--reveal-delay": `${delay}ms` } as React.CSSProperties}
     >
       {children}

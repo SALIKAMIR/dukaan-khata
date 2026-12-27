@@ -5,6 +5,7 @@ import { getReportData } from "@/lib/data";
 import { formatMoney, formatPhone, monthLabelFull } from "@/lib/format";
 import BarChart from "@/components/charts/BarChart";
 import CountUp from "@/components/motion/CountUp";
+import EmptyState from "@/components/EmptyState";
 
 export const metadata = { title: "Reports · Dukaan Khata" };
 
@@ -87,16 +88,18 @@ export default async function ReportsPage() {
               <h2 className="eyebrow text-ink">Top customers by baaki</h2>
             </div>
             {topCustomers.length === 0 ? (
-              <div className="px-5 py-10 text-center text-sm text-ink-soft">
-                No pending udhaar.
-              </div>
+              <EmptyState art="check" title="No pending udhaar.">
+                <Link href="/customers" className="btn-secondary btn-sm">
+                  View customers
+                </Link>
+              </EmptyState>
             ) : (
               <div className="divide-y divide-line">
                 {topCustomers.map((c, i) => (
                   <Link
                     key={c.id}
                     href={`/customers/${c.id}`}
-                    className="row-enter press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
+                    className="row-enter row-rule press flex items-center gap-3 px-5 py-3 transition-colors hover:bg-paper/70"
                     style={{ "--row-delay": `${120 + i * 50}ms` } as React.CSSProperties}
                   >
                     <div className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">

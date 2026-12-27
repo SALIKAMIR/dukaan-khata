@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { logoutAction } from "@/lib/actions/auth";
+import { initials } from "@/lib/format";
+import BrandMark from "@/components/BrandMark";
 
-export default function MobileTopBar() {
+export default function MobileTopBar({ shopName }: { shopName: string }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -30,12 +32,17 @@ export default function MobileTopBar() {
         scrolled ? "border-line py-2.5" : "border-transparent py-3.5"
       }`}
     >
-      <div className="flex items-center justify-between px-4">
-        <div className="display text-[17px] text-ink">Dukaan Khata</div>
+      <div className="flex items-center justify-between gap-3 px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <BrandMark size={30} label={initials(shopName)} />
+          <div className="ink-reveal display truncate text-[17px] leading-none text-ink">
+            {shopName}
+          </div>
+        </div>
         <form action={logoutAction}>
           <button
             type="submit"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-paper hover:text-ink"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-paper hover:text-ink"
             title="Sign out"
             aria-label="Sign out"
           >

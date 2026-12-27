@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatMoney, monthLabel, monthLabelFull } from "@/lib/format";
 
 type MonthPoint = { key: string; given: number; received: number };
@@ -22,13 +22,39 @@ function axisLabel(v: number): string {
 
 export default function BarChart({ months }: { months: MonthPoint[] }) {
   const [hover, setHover] = useState<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
   const max = Math.max(...months.map((m) => Math.max(m.given, m.received)), 0);
   const top = niceMax(max);
   const ticks = [1, 0.75, 0.5, 0.25, 0];
   const hovered = hover !== null ? months[hover] : null;
 
+  // Bars grow one by one when the chart scrolls into view.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div>
+    <div ref={rootRef} className={shown ? "chart-in" : ""}>
       <div className="mt-5 flex items-center gap-5 text-xs text-muted">
         <span className="inline-flex items-center gap-2">
           <span className="h-2 w-2 rounded-[2px] bg-accent" />

@@ -11,6 +11,8 @@
   --color-accent: #1b5a3e;
   --color-accent-hover: #144630;
   --color-accent-soft: #e9f0ea;
+  --color-spine: #184a34;
+  --color-rule: rgba(27, 90, 62, 0.14);
   --color-danger: #a12a1f;
   --color-danger-soft: #faeeec;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
@@ -21,6 +23,9 @@
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --grain-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%231d2320' fill-opacity='.05'%3E%3Ccircle cx='8' cy='14' r='.7'/%3E%3Ccircle cx='41' cy='6' r='.6'/%3E%3Ccircle cx='77' cy='19' r='.8'/%3E%3Ccircle cx='104' cy='9' r='.5'/%3E%3Ccircle cx='23' cy='38' r='.6'/%3E%3Ccircle cx='62' cy='44' r='.7'/%3E%3Ccircle cx='95' cy='37' r='.6'/%3E%3Ccircle cx='12' cy='69' r='.8'/%3E%3Ccircle cx='48' cy='74' r='.6'/%3E%3Ccircle cx='84' cy='66' r='.7'/%3E%3Ccircle cx='112' cy='80' r='.6'/%3E%3Ccircle cx='31' cy='101' r='.7'/%3E%3Ccircle cx='68' cy='108' r='.7'/%3E%3Ccircle cx='98' cy='103' r='.6'/%3E%3Ccircle cx='17' cy='114' r='.5'/%3E%3Ccircle cx='53' cy='116' r='.5'/%3E%3C/g%3E%3C/svg%3E");
+  --ruled-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='30'%3E%3Cpath d='M0 29.5H24' stroke='%231b5a3e' stroke-opacity='.12'/%3E%3C/svg%3E");
+  --ruled-tile-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32'%3E%3Cpath d='M0 31.5H24' stroke='%23f6f4ee' stroke-opacity='.13'/%3E%3C/svg%3E");
 }
 
 html {
@@ -29,7 +34,8 @@ html {
 }
 
 body {
-  background: var(--color-paper);
+  background-color: var(--color-paper);
+  background-image: var(--grain-tile);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -187,14 +193,67 @@ body {
   transform: translateY(0);
 }
 
+/* Row reveal that draws an ink rule under the row */
+.reveal-ink {
+  position: relative;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.5s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ink::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-accent);
+  opacity: 0.4;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease-out);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 140ms);
+  pointer-events: none;
+}
+.reveal-ink.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-ink.is-visible::after {
+  transform: scaleX(1);
+}
+
 .row-enter {
   animation: rise 0.42s var(--ease-out) both;
   animation-delay: var(--row-delay, 0ms);
 }
 
-/* Route transition: opacity only, so fixed drawers keep the viewport as their frame */
+/* Route transition: a fast page wipe from the spine. Opacity and transform only,
+   so fixed drawers keep the viewport as their frame. */
 .page-enter {
-  animation: fadeIn 0.32s ease both;
+  position: relative;
+  animation: fadeIn 0.26s var(--ease-out) both;
+}
+.page-enter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--color-paper);
+  transform-origin: left center;
+  animation: pageWipe 0.28s var(--ease-out) both;
+}
+@keyframes pageWipe {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 /* Saved tick */
@@ -221,8 +280,12 @@ body {
     transform: scaleY(1);
   }
 }
+/* Bars wait for the chart to scroll into view (.chart-in) */
 .chart-bar {
   transform-origin: bottom center;
+  transform: scaleY(0);
+}
+.chart-in .chart-bar {
   animation: barGrow 0.75s var(--ease-out) both;
   animation-delay: var(--bar-delay, 0ms);
 }
@@ -319,6 +382,557 @@ body {
   }
 }
 
+/* ============================================================
+   Khata identity: ruled paper, cloth spine, ink, brand mark
+   ============================================================ */
+html.dk-open {
+  overflow: hidden;
+}
+
+.ruled-paper {
+  background-image: var(--ruled-tile);
+  background-size: 100% 30px;
+  background-position: 0 10px;
+}
+.ruled-paper-light {
+  background-image: var(--ruled-tile-light);
+  background-size: 100% 32px;
+}
+
+.cloth-spine {
+  position: relative;
+  background-color: var(--color-spine);
+}
+.cloth-spine::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 3px;
+  border-right: 1.5px dashed rgba(246, 244, 238, 0.5);
+}
+
+/* A khata page: white leaf bound at the left by a cloth spine */
+.khata-page {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-card);
+  box-shadow: 0 1px 0 rgba(29, 35, 32, 0.04);
+}
+
+/* --- Brand mark: strokes draw in on first paint --- */
+.brand-mark {
+  --bm-ink: var(--color-ink);
+  --bm-spine: var(--color-accent);
+  --bm-accent: var(--color-accent);
+  --bm-rule: rgba(29, 35, 32, 0.42);
+  --bm-paper: var(--color-paper);
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.brand-mark--light {
+  --bm-ink: #f6f4ee;
+  --bm-spine: #0f3524;
+  --bm-accent: #f6f4ee;
+  --bm-rule: rgba(246, 244, 238, 0.6);
+  --bm-paper: #d9d5c8;
+}
+@keyframes bmDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.brand-mark .bm-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bmDraw 0.85s var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+.brand-mark .bm-fill {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: bmFill 0.5s var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+.brand-mark .bm-fade {
+  opacity: 0;
+  animation: fadeIn 0.45s ease forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes bmFill {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+/* Looping redraw for loading states */
+.brand-mark--loop .bm-draw {
+  animation: bmDraw 1.15s var(--ease-out) infinite;
+}
+.brand-mark--loop .bm-fade,
+.brand-mark--loop .bm-fill {
+  opacity: 1;
+  animation: none;
+}
+
+/* Ink reveal for shop names and headings */
+@keyframes inkReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.35;
+    transform: translateX(-6px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.ink-reveal {
+  animation: inkReveal 0.72s var(--ease-out) both;
+  animation-delay: var(--ink-delay, 80ms);
+}
+
+/* Hand-drawn stroke that draws itself (hero rule, ink band) */
+.hand-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bmDraw 0.9s var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* --- Opening sequence --- */
+.dk-opening {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+}
+.dk-open .dk-opening {
+  display: block;
+}
+.dk-opening__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background-color: var(--color-paper);
+  background-image: var(--ruled-tile);
+  background-size: 100% 30px;
+  transition: transform 0.58s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+.dk-opening__half--left {
+  left: 0;
+  border-right: 1px solid var(--color-line-strong);
+  box-shadow: 12px 0 28px rgba(29, 35, 32, 0.08);
+}
+.dk-opening__half--left::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  background: var(--color-accent);
+}
+.dk-opening__half--left::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 21px;
+  border-left: 1.5px dashed rgba(246, 244, 238, 0.5);
+}
+.dk-opening__half--right {
+  right: 0;
+  box-shadow: -12px 0 28px rgba(29, 35, 32, 0.08);
+}
+.dk-opening.is-open .dk-opening__half--left {
+  transform: translateX(-101%);
+}
+.dk-opening.is-open .dk-opening__half--right {
+  transform: translateX(101%);
+}
+.dk-opening__mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition:
+    opacity 0.26s ease,
+    transform 0.26s ease;
+}
+.dk-opening.is-open .dk-opening__mark {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.dk-opening__name {
+  margin-top: 18px;
+  font-size: 30px;
+  color: var(--color-ink);
+}
+.dk-opening__mark .eyebrow {
+  margin-top: 8px;
+}
+/* Hero entrance waits for the cover to open */
+.dk-open .hero-rise {
+  animation-play-state: paused !important;
+}
+
+/* Ink underline on the active sidebar tab */
+.nav-indicator::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  opacity: 0.55;
+}
+
+/* --- Count roll on value change --- */
+@keyframes countRoll {
+  from {
+    transform: translateY(0.38em);
+    opacity: 0.25;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.count-roll {
+  display: inline-block;
+  animation: countRoll 0.34s var(--ease-out) both;
+}
+
+/* --- Balance strip (SVG line that draws itself) --- */
+.strip-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke-dashoffset 1.05s var(--ease-out) 0.1s,
+    d 0.55s var(--ease-out);
+}
+.strip-line.is-on {
+  stroke-dashoffset: 0;
+}
+.strip-area {
+  opacity: 0;
+  transition:
+    opacity 0.7s ease 0.6s,
+    d 0.55s var(--ease-out);
+}
+.strip-area.is-on {
+  opacity: 1;
+}
+.strip-dot {
+  opacity: 0;
+  transition:
+    opacity 0.3s ease 0.8s,
+    transform 0.55s var(--ease-out);
+}
+.strip-dot.is-on {
+  opacity: 1;
+}
+.strip-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stripPulse 2.6s ease-in-out infinite;
+}
+@keyframes stripPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* --- Ruled hover line on list rows --- */
+.row-rule {
+  position: relative;
+}
+.row-rule::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--color-accent);
+  opacity: 0.45;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s var(--ease-out);
+  pointer-events: none;
+}
+.row-rule:hover::after,
+.row-rule:focus-within::after {
+  transform: scaleX(1);
+}
+
+/* --- Page turn between landing sections --- */
+.page-turn {
+  perspective: 1600px;
+  perspective-origin: 30% 50%;
+  overflow-x: clip;
+}
+.page-turn__leaf {
+  position: relative;
+  transform-origin: left center;
+  transition:
+    transform 0.95s var(--ease-out),
+    opacity 0.65s ease;
+  backface-visibility: hidden;
+}
+.page-turn.is-folded .page-turn__leaf {
+  transform: rotateY(52deg);
+  opacity: 0.22;
+}
+.page-turn__leaf::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: var(--color-spine);
+  box-shadow: 1px 0 0 rgba(29, 35, 32, 0.08);
+}
+.page-turn__leaf::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 4px;
+  top: 16px;
+  bottom: 16px;
+  border-left: 1.5px dashed rgba(246, 244, 238, 0.5);
+}
+
+/* --- Pinned steps --- */
+.pin-steps {
+  position: relative;
+}
+.pin-step {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 14px;
+  background-color: var(--color-paper);
+  background-image: var(--grain-tile);
+}
+@media (min-width: 640px) {
+  .pin-step {
+    padding: 28px;
+  }
+}
+.pin-card {
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  padding: 28px 22px 24px 38px;
+  box-shadow: 0 -14px 40px rgba(29, 35, 32, 0.07);
+}
+@media (min-width: 768px) {
+  .pin-card {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 44px;
+    padding: 52px 56px 52px 72px;
+    min-height: 420px;
+  }
+}
+.pin-card__spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+}
+.pin-card__art {
+  display: flex;
+  justify-content: center;
+}
+.pin-card__art svg {
+  width: 100%;
+  max-width: 250px;
+  height: auto;
+  max-height: 32svh;
+}
+.pin-card .art-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.pin-card .art-fade {
+  opacity: 0;
+}
+.pin-card.is-on .art-draw {
+  animation: bmDraw 0.8s var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+.pin-card.is-on .art-fade {
+  animation: fadeIn 0.5s ease forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* --- Ink band --- */
+.ink-band {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-accent);
+  background-image: var(--ruled-tile-light);
+  background-size: 100% 34px;
+  color: #f6f4ee;
+}
+.ink-band__inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 84px 20px 88px;
+  text-align: center;
+}
+.ink-band .eyebrow {
+  color: rgba(246, 244, 238, 0.72);
+}
+.ink-band__num {
+  margin-top: 18px;
+  font-size: clamp(46px, 11vw, 100px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #f6f4ee;
+}
+.ink-band__under {
+  width: min(100%, 440px);
+  height: 16px;
+  margin: 14px auto 0;
+  color: rgba(246, 244, 238, 0.85);
+}
+.ink-band__under path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s var(--ease-out) 0.5s;
+}
+.ink-band__under.is-on path {
+  stroke-dashoffset: 0;
+}
+.ink-band__line {
+  margin: 22px auto 0;
+  max-width: 30rem;
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(246, 244, 238, 0.82);
+}
+
+/* --- Empty state line art --- */
+.empty-art {
+  color: var(--color-accent);
+}
+.empty-art .art-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bmDraw 0.9s var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+.empty-art .art-fade {
+  opacity: 0;
+  animation: fadeIn 0.4s ease forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* --- Rubber stamp on the statement --- */
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-18deg);
+  }
+  60% {
+    opacity: 0.9;
+    transform: scale(0.95) rotate(-8deg);
+  }
+  78% {
+    transform: scale(1.04) rotate(-8deg);
+  }
+  100% {
+    opacity: 0.86;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+.statement-stamp {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  color: var(--color-accent);
+  mix-blend-mode: multiply;
+  transform: rotate(-8deg);
+  animation: stampIn 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.15s both;
+}
+@media (min-width: 640px) {
+  .statement-stamp {
+    width: 112px;
+    height: 112px;
+  }
+}
+.statement-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: stampPress 0.5s ease-out 0.5s both;
+  pointer-events: none;
+}
+@keyframes stampPress {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+.statement-stamp .stamp-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bmDraw 0.5s var(--ease-out) 0.15s forwards;
+}
+.statement-stamp .stamp-fade {
+  opacity: 0;
+  animation: fadeIn 0.35s ease 0.35s forwards;
+}
+
 /* Print: clean A4 statement, black on white */
 @media print {
   .no-print {
@@ -356,6 +970,27 @@ body {
   tr {
     break-inside: avoid;
   }
+  .statement-stamp {
+    color: #000000 !important;
+    mix-blend-mode: normal !important;
+    opacity: 1 !important;
+    animation: none !important;
+    transform: rotate(-8deg) !important;
+  }
+  .statement-stamp::after {
+    display: none !important;
+  }
+  .statement-stamp svg * {
+    stroke: #000000 !important;
+    fill: #000000 !important;
+  }
+  .statement-stamp svg g {
+    fill: none !important;
+  }
+  .statement-stamp svg circle {
+    fill: none !important;
+    stroke: #000000 !important;
+  }
 }
 
 /* Reduced motion: turn every animation off, keep everything usable */
@@ -372,8 +1007,30 @@ body {
     transition-duration: 0.001ms !important;
     transition-delay: 0ms !important;
   }
-  .reveal {
+  .reveal,
+  .reveal-ink {
     opacity: 1;
     transform: none;
+  }
+  .reveal-ink::after {
+    transform: scaleX(1);
+  }
+  .dk-opening {
+    display: none !important;
+  }
+  .page-turn__leaf {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .art-draw {
+    stroke-dashoffset: 0 !important;
+  }
+  .pin-card .art-fade,
+  .empty-art .art-fade,
+  .strip-dot,
+  .strip-area,
+  .strip-line {
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
   }
 }

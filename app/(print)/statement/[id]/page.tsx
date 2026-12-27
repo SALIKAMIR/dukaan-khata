@@ -5,6 +5,8 @@ import { requireShop } from "@/lib/auth";
 import { getLedger } from "@/lib/data";
 import { formatDate, formatMoney, formatPhone, todayStr } from "@/lib/format";
 import PrintButton from "@/components/PrintButton";
+import CountUp from "@/components/motion/CountUp";
+import StatementStamp from "@/components/StatementStamp";
 
 export const metadata = { title: "Statement · Dukaan Khata" };
 
@@ -21,6 +23,7 @@ export default async function StatementPage({
   const { customer, entries } = data;
   const chronological = [...entries].reverse();
   const today = todayStr();
+  const paid = customer.balance <= 0;
 
   return (
     <div className="min-h-screen bg-paper print:bg-white">
@@ -61,10 +64,13 @@ export default async function StatementPage({
                 <div className="mt-1 text-sm text-ink-soft">{customer.address}</div>
               ) : null}
             </div>
-            <div className="text-right">
+            <div className="flex flex-col items-end text-right">
               <div className="eyebrow text-[10px]">Total baaki</div>
               <div className="display num mt-2 text-[30px] leading-none text-ink">
-                {formatMoney(customer.balance)}
+                <CountUp value={customer.balance} money />
+              </div>
+              <div className="mt-2 mr-1">
+                <StatementStamp paid={paid} />
               </div>
             </div>
           </div>
@@ -121,7 +127,7 @@ export default async function StatementPage({
                     {formatMoney(customer.totalPaid)}
                   </td>
                   <td className="num py-3 text-right text-sm font-semibold whitespace-nowrap text-ink">
-                    {formatMoney(customer.balance)}
+                    <CountUp value={customer.balance} money duration={900} delay={150} />
                   </td>
                 </tr>
               </tfoot>

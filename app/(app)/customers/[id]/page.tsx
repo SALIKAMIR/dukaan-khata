@@ -3,18 +3,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { requireShop } from "@/lib/auth";
 import { getLedger } from "@/lib/data";
-import {
-  formatDate,
-  formatMoney,
-  formatPhone,
-  initials,
-  todayStr,
-} from "@/lib/format";
+import { formatDate, formatMoney, formatPhone, initials, todayStr } from "@/lib/format";
 import { deleteEntryAction } from "@/lib/actions/entries";
 import AddEntryForm from "@/components/AddEntryForm";
 import ConfirmForm from "@/components/ConfirmForm";
 import CustomerHeaderActions from "@/components/CustomerHeaderActions";
 import CountUp from "@/components/motion/CountUp";
+import EmptyState from "@/components/EmptyState";
 
 export const metadata = { title: "Customer · Dukaan Khata" };
 
@@ -117,7 +112,7 @@ export default async function CustomerPage({
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr] lg:items-start">
-        <div className="card p-5 sm:p-6">
+        <div id="add-entry" className="card scroll-mt-4 p-5 sm:p-6">
           <h2 className="eyebrow mb-5 text-ink">Add entry</h2>
           <AddEntryForm customerId={customer.id} today={today} />
         </div>
@@ -131,9 +126,11 @@ export default async function CustomerPage({
           </div>
 
           {entries.length === 0 ? (
-            <div className="px-5 py-14 text-center text-sm text-ink-soft">
-              No entries yet.
-            </div>
+            <EmptyState art="page" title="No entries yet.">
+              <a href="#add-entry" className="btn-secondary btn-sm">
+                Add entry
+              </a>
+            </EmptyState>
           ) : (
             <div className="divide-y divide-line">
               {entries.map((e, i) => {
@@ -141,7 +138,7 @@ export default async function CustomerPage({
                 return (
                   <div
                     key={e.id}
-                    className="row-enter group flex items-start gap-2 px-5 py-4 transition-colors hover:bg-paper/50"
+                    className="row-enter row-rule group flex items-start gap-2 px-5 py-4 transition-colors hover:bg-paper/50"
                     style={{ "--row-delay": `${Math.min(i, 8) * 35}ms` } as React.CSSProperties}
                   >
                     <div className="min-w-0 flex-1">
