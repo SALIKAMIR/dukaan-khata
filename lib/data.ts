@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import {
+  addDaysStr,
   lastNMonthKeys,
   monthKey,
   monthLabel,
@@ -182,12 +183,23 @@ export function getOverdue(
     .sort((a, b) => b.daysPastDue - a.daysPastDue);
 }
 
+export type TopItem = {
+  key: string;
+  name: string;
+  unit: string;
+  qtyMilli: number;
+  amount: number;
+};
+
 export type DashboardData = {
   customers: CustomerBalance[];
   totalBaaki: number;
   customersWithBaaki: number;
   collectedToday: number;
   collectedThisMonth: number;
+  todaySalesTotal: number;
+  todaySalesCount: number;
+  topItems: TopItem[];
   recent: RecentEntry[];
   overdue: OverdueCustomer[];
 };
@@ -195,8 +207,9 @@ export type DashboardData = {
 export async function getDashboardData(shopId: string): Promise<DashboardData> {
   const today = todayStr();
   const monthStart = monthKey(today) + "-01";
+  const since = addDaysStr(today, -29);
 
-  const [customers, recent, todayAgg, monthAgg] = await Promise.all([
+  const [customers, recent, todayAgg, monthAgg, todaySales, itemRows] = await Promise.all([
     getCustomersWithBalance(shopId),
     getRecentEntries(shopId, 8),
     db.entry.aggregate({
@@ -211,10 +224,43 @@ export async function getDashboardData(shopId: string): Promise<DashboardData> {
         customer: { shopId },
       },
     }),
+    db.sale.aggregate({
+      _sum: { total: true },
+      _count: { _all: true },
+      where: { shopId, status: "COMPLETED", date: today },
+    }),
+    db.saleItem.findMany({
+      where: {
+        sale: { shopId, status: "COMPLETED", date: { gte: since, lte: today } },
+      },
+      select: { productId: true, name: true, unit: true, qtyMilli: true, lineTotal: true },
+    }),
   ]);
 
   const withBaaki = customers.filter((c) => c.balance > 0);
   const totalBaaki = withBaaki.reduce((sum, c) => sum + c.balance, 0);
+
+  // Top items by amount sold in the last 30 days.
+  const grouped = new Map<string, TopItem>();
+  for (const r of itemRows) {
+    const key = r.productId ?? `${r.name}|${r.unit}`;
+    const cur = grouped.get(key);
+    if (cur) {
+      cur.qtyMilli += r.qtyMilli;
+      cur.amount += r.lineTotal;
+    } else {
+      grouped.set(key, {
+        key,
+        name: r.name,
+        unit: r.unit,
+        qtyMilli: r.qtyMilli,
+        amount: r.lineTotal,
+      });
+    }
+  }
+  const topItems = Array.from(grouped.values())
+    .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name))
+    .slice(0, 5);
 
   return {
     customers,
@@ -222,6 +268,9 @@ export async function getDashboardData(shopId: string): Promise<DashboardData> {
     customersWithBaaki: withBaaki.length,
     collectedToday: todayAgg._sum.amount ?? 0,
     collectedThisMonth: monthAgg._sum.amount ?? 0,
+    todaySalesTotal: todaySales._sum.total ?? 0,
+    todaySalesCount: todaySales._count._all,
+    topItems,
     recent,
     overdue: getOverdue(customers, today),
   };

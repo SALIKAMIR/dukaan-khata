@@ -200,6 +200,11 @@ export async function saleHasLaterPayment(sale: {
   return hasPaymentAfterEntry(sale.customerId, sale.khataEntry);
 }
 
+/** Most recent bills for the dashboard. */
+export async function getRecentSales(shopId: string, take = 5): Promise<SaleListRow[]> {
+  return (await getSales(shopId)).slice(0, take);
+}
+
 export type CustomerPurchase = {
   id: string;
   billNo: number;
