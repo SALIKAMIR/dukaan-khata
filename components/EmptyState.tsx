@@ -1,6 +1,6 @@
 import type React from "react";
 
-type Art = "khata" | "page" | "search" | "check";
+type Art = "khata" | "page" | "search" | "check" | "box" | "receipt";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
@@ -99,6 +99,81 @@ function ArtSvg({ art }: { art: Art }) {
           style={delay(580)}
           d="M64 62l6 6 12-14"
           strokeWidth={2.2}
+        />
+      </svg>
+    );
+  }
+
+  if (art === "box") {
+    return (
+      <svg {...common}>
+        <path
+          className="art-draw"
+          pathLength={1}
+          d="M14 28l34-14 34 14v32L48 74 14 60z"
+        />
+        <path className="art-draw" pathLength={1} style={delay(140)} d="M14 28l34 14 34-14" />
+        <path className="art-draw" pathLength={1} style={delay(240)} d="M48 42v32" strokeOpacity={0.55} />
+        <path
+          className="art-draw"
+          pathLength={1}
+          style={delay(340)}
+          d="M31 21l34 14"
+          strokeOpacity={0.55}
+        />
+        <path
+          className="art-draw"
+          pathLength={1}
+          style={delay(520)}
+          d="M62 30v12l-5-2.5-5 2.5V26"
+          strokeWidth={1.7}
+        />
+      </svg>
+    );
+  }
+
+  if (art === "receipt") {
+    return (
+      <svg {...common}>
+        <path
+          className="art-draw"
+          pathLength={1}
+          d="M26 8h44v56l-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6z"
+        />
+        <path
+          className="art-draw"
+          pathLength={1}
+          style={delay(200)}
+          d="M35 24h26"
+          strokeOpacity={0.55}
+        />
+        <path
+          className="art-draw"
+          pathLength={1}
+          style={delay(280)}
+          d="M35 34h26"
+          strokeOpacity={0.55}
+        />
+        <path
+          className="art-draw"
+          pathLength={1}
+          style={delay(360)}
+          d="M35 44h14"
+          strokeOpacity={0.55}
+        />
+        <path
+          className="art-draw"
+          pathLength={1}
+          style={delay(460)}
+          d="M53 44h8"
+          strokeWidth={2.2}
+        />
+        <path
+          className="art-draw"
+          pathLength={1}
+          style={delay(560)}
+          d="M35 54h26"
+          strokeOpacity={0.4}
         />
       </svg>
     );
